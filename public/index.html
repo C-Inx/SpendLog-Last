@@ -3,14 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpendLog</title>
+  <title>SpendLog - Personal Expense Tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
     <h1>SpendLog</h1>
-    <p>Welcome to SpendLog - your personal expense tracker!</p>
+    <p class="subtitle">Your personal expense tracker</p>
+    <div id="status" class="status">Connecting to backend...</div>
+
+    <div class="card">
+      <h2>Add Expense</h2>
+      <form id="expenseForm">
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <input type="text" id="description" placeholder="e.g. Grocery shopping" required max="200">
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <input type="text" id="category" placeholder="e.g. Food" required max="50">
+        </div>
+        <div class="form-group">
+          <label for="amount">Amount ($)</label>
+          <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+        </div>
+        <button type="submit" class="btn">Add Expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Expenses</h2>
+      <ul id="expenseList" class="expense-list"></ul>
+    </div>
   </div>
-</div>
+
+  <script src="app.js"></script>
 </body>
 </html>
