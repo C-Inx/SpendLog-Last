@@ -91,6 +91,133 @@ $("modal-cancel").onclick = () => {
   if (modalResolver) modalResolver(false);
 };
 
+// ---------- Chart Initialization ----------
+
+let catChart = null;
+let trendChart = null;
+
+function getChartColors() {
+  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return {
+    accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0f766e",
+    text: getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#1d2330",
+    muted: getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#667085",
+    line: getComputedStyle(document.documentElement).getPropertyValue("--line").trim() || "#e4e7ec",
+  };
+}
+
+function updateCharts(rep) {
+  const colors = getChartColors();
+  const palette = [
+    "#2dd4bf", "#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#ef4444", "#6366f1"
+  ];
+
+  // --- Category Pie (Doughnut) Chart ---
+  const catData = {
+    labels: rep.category.map(r => r.label),
+    datasets: [{
+      data: rep.category.map(r => r.total),
+      backgroundColor: palette,
+      borderWidth: 2,
+      borderColor: getComputedStyle(document.documentElement).getPropertyValue("--card").trim() || "#fff",
+      hoverOffset: 10
+    }]
+  };
+
+  if (!catChart) {
+    catChart = new Chart($("chart-category"), {
+      type: "doughnut",
+      data: catData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: colors.text, usePointStyle: true, padding: 15, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: (item) => ` ${item.label}: ${peso.format(item.raw)}`
+            }
+          }
+        },
+        cutout: "65%"
+      }
+    });
+  } else {
+    catChart.data = catData;
+    catChart.options.plugins.legend.labels.color = colors.text;
+    catChart.update();
+  }
+
+  // --- Monthly Stock-style Line Chart ---
+  const monthlyData = {
+    labels: rep.monthly.map(r => fmtMonth(r.label)),
+    datasets: [{
+      label: "Monthly Spending",
+      data: rep.monthly.map(r => r.total),
+      borderColor: colors.accent,
+      backgroundColor: (context) => {
+        const chart = context.chart;
+        const {ctx, chartArea} = chart;
+        if (!chartArea) return null;
+        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+        gradient.addColorStop(0, colors.accent + "44");
+        gradient.addColorStop(1, colors.accent + "00");
+        return gradient;
+      },
+      fill: true,
+      tension: 0.4,
+      pointRadius: 4,
+      pointBackgroundColor: colors.accent,
+      pointBorderColor: "#fff",
+      pointHoverRadius: 6,
+      borderWidth: 3
+    }]
+  };
+
+  if (!trendChart) {
+    trendChart = new Chart($("chart-monthly"), {
+      type: "line",
+      data: monthlyData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            callbacks: {
+              label: (item) => ` ${peso.format(item.raw)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: colors.muted, font: { size: 10 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: colors.line, drawTicks: false },
+            ticks: {
+              color: colors.muted,
+              font: { size: 10 },
+              callback: (val) => "₱" + val.toLocaleString()
+            }
+          }
+        },
+        interaction: { mode: "nearest", axis: "x", intersect: false }
+      }
+    });
+  } else {
+    trendChart.data = monthlyData;
+    trendChart.options.scales.x.ticks.color = colors.muted;
+    trendChart.options.scales.y.ticks.color = colors.muted;
+    trendChart.options.scales.y.grid.color = colors.line;
+    trendChart.update();
+  }
+}
+
 // The current filter. Empty string = no limit on that side.
 let range = { start: "", end: "" };
 
@@ -116,7 +243,9 @@ async function api(url, options) {
 
 // ---------- rendering ----------
 function fillReport(tbodyId, rows, labelFn) {
-  $(tbodyId).innerHTML = rows.length
+  const container = $(tbodyId);
+  if (!container) return; // For sections replaced by charts
+  container.innerHTML = rows.length
     ? rows
         .map(
           (r) =>
@@ -178,9 +307,8 @@ async function refresh() {
   ]);
   expenses = list;
   renderExpenses();
-  fillReport("rep-category", rep.category, (x) => x);
   fillReport("rep-daily", rep.daily, fmtDate);
-  fillReport("rep-monthly", rep.monthly, fmtMonth);
+  updateCharts(rep);
   const grandText = peso.format(rep.grandTotal);
   $("grand").textContent = grandText;
   $("exp-tab-grand").textContent = grandText;
@@ -190,8 +318,6 @@ async function refresh() {
 // ---------- events ----------
 $("expense-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msg = $("form-msg");
-  msg.textContent = "";
   try {
     await api("/api/expenses", {
       method: "POST",
@@ -297,6 +423,11 @@ $("pg-next").addEventListener("click", () => {
 const t = new Date();
 $("f-date").value =
   `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+
+// Re-render charts on theme change
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (expenses.length) refresh();
+});
 
 refresh().catch((err) => {
   toast(err.message, "Initialization Error", "error");

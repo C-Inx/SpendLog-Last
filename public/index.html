@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SpendLog</title>
     <link rel="stylesheet" href="style.css" />
+    <!-- Chart.js for advanced analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
     <!-- Toast Notification Container -->
@@ -117,16 +119,10 @@
 
       <div class="reports">
         <section class="card">
-          <h2>Category report</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th class="num">Total</th>
-              </tr>
-            </thead>
-            <tbody id="rep-category"></tbody>
-          </table>
+          <h2>Category distribution</h2>
+          <div class="chart-container pie">
+            <canvas id="chart-category"></canvas>
+          </div>
         </section>
         <section class="card">
           <h2>Daily report</h2>
@@ -141,16 +137,10 @@
           </table>
         </section>
         <section class="card">
-          <h2>Monthly report</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Month</th>
-                <th class="num">Total</th>
-              </tr>
-            </thead>
-            <tbody id="rep-monthly"></tbody>
-          </table>
+          <h2>Monthly trends</h2>
+          <div class="chart-container line">
+            <canvas id="chart-monthly"></canvas>
+          </div>
         </section>
       </div>
 

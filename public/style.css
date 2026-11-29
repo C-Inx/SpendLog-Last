@@ -357,6 +357,20 @@ button.del:hover {
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
+
+/* Charts containers */
+.chart-container {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+.chart-container.pie {
+  height: 220px;
+}
+.chart-container.line {
+  height: 220px;
+}
+
 .msg {
   min-height: 1.2em;
   margin: 8px 0 0;
@@ -414,7 +428,7 @@ th {
   gap: 16px;
 }
 .reports .card {
-  overflow-x: auto;
+  overflow: hidden;
 }
 .grand {
   text-align: right;
