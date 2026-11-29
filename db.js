@@ -3,20 +3,21 @@ const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");
 
-// Use /tmp for SQLite database on Vercel (writable) and Render (fallback to data/)
-const dbPath = process.env.SQLITE_DB_PATH || path.join(
-  process.env.TMP_DIR || '/tmp',
-  'spendlog.db'
-);
-const dbDir = path.dirname(dbPath);
+// Determine database path - use TMP_DIR on serverless platforms (Vercel), data/ on Render
+const isServerless = process.env.VERCEL_ENV !== undefined;
+const dbDir = isServerless
+  ? process.env.TMP_DIR || '/tmp'
+  : path.join(__dirname, "data");
+
+// Ensure database directory exists
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
-// Open (or create) the SQLite database file.
+const dbPath = path.join(dbDir, "spendlog.db");
 const db = new Database(dbPath);
 
-// Create table if not exists.
+// Create table if not exists
 db.exec(`
   CREATE TABLE IF NOT EXISTS expenses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,7 +29,7 @@ db.exec(`
   );
 `);
 
-// List expenses with optional date range filtering.
+// Database functions
 function listExpenses(startDate, endDate) {
   let sql = "SELECT * FROM expenses";
   const params = [];
@@ -46,7 +47,6 @@ function listExpenses(startDate, endDate) {
   return db.prepare(sql).all(params);
 }
 
-// Add a new expense.
 function addExpense({ date, description, category, amountCents }) {
   const info = db.prepare(
     "INSERT INTO expenses (date, description, category, amountCents) VALUES (?, ?, ?, ?)"
@@ -54,18 +54,15 @@ function addExpense({ date, description, category, amountCents }) {
   return info.lastInsertRowid;
 }
 
-// Delete an expense by ID.
 function deleteExpense(id) {
   const info = db.prepare("DELETE FROM expenses WHERE id = ?").run(id);
   return info.changes > 0;
 }
 
-// Get all unique categories.
 function categories() {
   return db.prepare("SELECT DISTINCT category FROM expenses ORDER BY category").all();
 }
 
-// Report summary by category.
 function reports(startDate, endDate) {
   const sql = `
     SELECT category, SUM(amountCents) as totalCents
