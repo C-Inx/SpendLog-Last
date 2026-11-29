@@ -7,6 +7,21 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Modal Confirmation Dialog -->
+    <div id="modal-overlay" class="modal-overlay" hidden>
+      <div class="modal-card">
+        <h3 id="modal-title">Confirm Action</h3>
+        <p id="modal-desc">Are you sure you want to perform this action?</p>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel" class="ghost">Cancel</button>
+          <button type="button" id="modal-confirm" class="del-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+
     <header class="top">
       <h1>SpendLog</h1>
       <p>Personal expense tracker</p>

@@ -41,6 +41,56 @@ function fmtMonth(ym) {
   return `${MONTHS[m - 1]} ${y}`;
 }
 
+// ---------- UI Utilities: Toasts & Modals ----------
+
+function toast(detail, title = "Action completed successfully", type = "success") {
+  const container = $("toast-container");
+  const div = document.createElement("div");
+  div.className = `toast ${type === "error" ? "error" : ""}`;
+
+  const icon = type === "error" ? "✕" : "✓";
+
+  div.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-content">
+      <p class="toast-title">${esc(title)}</p>
+      <p class="toast-detail">${esc(detail)}</p>
+    </div>
+    <button class="toast-close" aria-label="Close">✕</button>
+  `;
+
+  container.appendChild(div);
+
+  const remove = () => {
+    div.style.opacity = "0";
+    div.style.transform = "translateY(10px)";
+    div.style.transition = "0.3s ease";
+    setTimeout(() => div.remove(), 300);
+  };
+
+  div.querySelector(".toast-close").onclick = remove;
+  setTimeout(remove, 5000); // Auto-hide after 5 seconds
+}
+
+let modalResolver = null;
+function confirmModal(title, desc) {
+  $("modal-title").textContent = title;
+  $("modal-desc").textContent = desc;
+  $("modal-overlay").hidden = false;
+  return new Promise((resolve) => {
+    modalResolver = resolve;
+  });
+}
+
+$("modal-confirm").onclick = () => {
+  $("modal-overlay").hidden = true;
+  if (modalResolver) modalResolver(true);
+};
+$("modal-cancel").onclick = () => {
+  $("modal-overlay").hidden = true;
+  if (modalResolver) modalResolver(false);
+};
+
 // The current filter. Empty string = no limit on that side.
 let range = { start: "", end: "" };
 
@@ -141,7 +191,6 @@ async function refresh() {
 $("expense-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = $("form-msg");
-  msg.className = "msg";
   msg.textContent = "";
   try {
     await api("/api/expenses", {
@@ -155,14 +204,15 @@ $("expense-form").addEventListener("submit", async (e) => {
       }),
     });
     $("f-desc").value = "";
-    $("f-amt").value = ""; // keep date + category for fast entry
+    $("f-amt").value = "";
     $("f-desc").focus();
-    msg.className = "msg ok";
-    msg.textContent = "Expense added.";
+
+    toast("Expense added successfully.");
+
     page = 1;
     await refresh();
   } catch (err) {
-    msg.textContent = err.message;
+    toast(err.message, "Error", "error");
   }
 });
 
@@ -171,35 +221,46 @@ $("filter-form").addEventListener("submit", async (e) => {
   const start = $("r-start").value,
     end = $("r-end").value;
   if (start && end && start > end) {
-    $("range-msg").textContent = "Start date must not be after end date.";
+    toast("Start date must not be after end date.", "Invalid Filter", "error");
     return;
   }
-  $("range-msg").textContent = "";
   range = { start, end };
   page = 1;
   try {
     await refresh();
+    toast("Filters applied successfully.");
   } catch (err) {
-    $("range-msg").textContent = err.message;
+    toast(err.message, "Error", "error");
   }
 });
 
 $("r-clear").addEventListener("click", async () => {
   $("r-start").value = "";
   $("r-end").value = "";
-  $("range-msg").textContent = "";
   range = { start: "", end: "" };
   syncDateLimits();
   page = 1;
   await refresh();
+  toast("Filters cleared.");
 });
 
 $("exp-body").addEventListener("click", async (e) => {
   const btn = e.target.closest("button.del");
   if (!btn) return;
-  if (!confirm("Delete this expense?")) return;
-  await api("/api/expenses/" + btn.dataset.id, { method: "DELETE" });
-  await refresh();
+
+  const confirmed = await confirmModal(
+    "Delete Expense",
+    "Are you sure you want to delete this record? This action cannot be undone."
+  );
+  if (!confirmed) return;
+
+  try {
+    await api("/api/expenses/" + btn.dataset.id, { method: "DELETE" });
+    await refresh();
+    toast("Expense deleted successfully.");
+  } catch (err) {
+    toast(err.message, "Error", "error");
+  }
 });
 
 // Amount: whole numbers only, never negative (blocks typing AND pasting).
@@ -238,5 +299,5 @@ $("f-date").value =
   `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 
 refresh().catch((err) => {
-  $("form-msg").textContent = err.message;
+  toast(err.message, "Initialization Error", "error");
 });
