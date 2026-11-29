@@ -3,14 +3,18 @@ const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");
 
-// Ensure the data directory exists before opening the SQLite database.
-const dbDir = path.join(__dirname, "data");
+// Use /tmp for SQLite database on Vercel (writable) and Render (fallback to data/)
+const dbPath = process.env.SQLITE_DB_PATH || path.join(
+  process.env.TMP_DIR || '/tmp',
+  'spendlog.db'
+);
+const dbDir = path.dirname(dbPath);
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
 // Open (or create) the SQLite database file.
-const db = new Database(path.join(dbDir, "spendlog.db"));
+const db = new Database(dbPath);
 
 // Create table if not exists.
 db.exec(`
