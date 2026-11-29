@@ -6,9 +6,12 @@ const app = express();
 app.use(express.json());
 
 // CORS so your Vercel frontend can call this Render backend API.
-// Set CORS_ORIGIN on Render to your Vercel URL (e.g. https://spendoglast.vercel.app)
 app.use("/api", (req, res, next) => {
-  res.set("Access-Control-Allow-Origin", process.env.CORS_ORIGIN || "*");
+  let origin = process.env.CORS_ORIGIN || "*";
+  if (origin !== "*") {
+    origin = origin.replace(/\/$/, "");
+  }
+  res.set("Access-Control-Allow-Origin", origin);
   res.set("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
   res.set("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.sendStatus(204);
