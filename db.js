@@ -1,9 +1,16 @@
 // db.js - Database layer using better-sqlite3.
 const Database = require("better-sqlite3");
 const path = require("path");
+const fs = require("fs");
+
+// Ensure the data directory exists before opening the SQLite database.
+const dbDir = path.join(__dirname, "data");
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+}
 
 // Open (or create) the SQLite database file.
-const db = new Database(path.join(__dirname, "data", "spendlog.db"));
+const db = new Database(path.join(dbDir, "spendlog.db"));
 
 // Create table if not exists.
 db.exec(`
