@@ -1,10 +1,9 @@
-// server.js - Express app: JSON API + static single-page frontend.
-const path = require("path");
+// server.js - Express JSON API (backend on Render)
+// Frontend is served separately from Vercel; this server only exposes the API.
 const express = require("express");
 const db = require("./db");
 const app = express();
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
 
 // CORS so a frontend hosted elsewhere (e.g. Vercel) can call this API.
 app.use("/api", (req, res, next) => {
@@ -90,8 +89,6 @@ module.exports = app;
 if (require.main === module) {
   const port = process.env.PORT || 3000;
   app.listen(port, () =>
-    console.log(`SpendLog running on http://localhost:${port}`),
+    console.log(`SpendLog API running on http://localhost:${port}`),
   );
 }
-
-module.exports = app;

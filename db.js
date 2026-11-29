@@ -3,13 +3,8 @@ const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");
 
-// Determine database path - use TMP_DIR on serverless platforms (Vercel), data/ on Render
-const isServerless = process.env.VERCEL_ENV !== undefined;
-const dbDir = isServerless
-  ? process.env.TMP_DIR || '/tmp'
-  : path.join(__dirname, "data");
-
-// Ensure database directory exists
+// Store the SQLite file next to the code (Render backend).
+const dbDir = path.join(__dirname, "data");
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
