@@ -3,41 +3,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpendLog - Personal Expense Tracker</title>
+  <title>SpendLog</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
-    <h1>SpendLog</h1>
-    <p class="subtitle">Your personal expense tracker</p>
-    <div id="status" class="status">Connecting to backend...</div>
+    <header>
+      <h1>SpendLog</h1>
+      <p class="subtitle">Personal expense tracker</p>
+    </header>
 
-    <div class="card">
-      <h2>Add Expense</h2>
+    <!-- Add Expense Form -->
+    <section class="card">
+      <h2>Add expense</h2>
       <form id="expenseForm">
-        <div class="form-group">
-          <label for="date">Date</label>
-          <input type="date" id="date" required>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+          <div class="form-group flex-grow">
+            <label for="description">Description</label>
+            <input type="text" id="description" placeholder="e.g. Jollibee lunch" required maxlength="200">
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" list="categoryList" placeholder="Select category" required maxlength="50">
+            <datalist id="categoryList"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="amount">Amount (₱)</label>
+            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0" required>
+          </div>
+          <button type="submit" class="btn-primary">Add</button>
         </div>
-        <div class="form-group">
-          <label for="description">Description</label>
-          <input type="text" id="description" placeholder="e.g. Grocery shopping" required max="200">
-        </div>
-        <div class="form-group">
-          <label for="category">Category</label>
-          <input type="text" id="category" placeholder="e.g. Food" required max="50">
-        </div>
-        <div class="form-group">
-          <label for="amount">Amount ($)</label>
-          <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
-        </div>
-        <button type="submit" class="btn">Add Expense</button>
+        <div id="formError" class="error-msg" style="display: none;">Something went wrong.</div>
       </form>
+    </section>
+
+    <!-- Date Range Filter -->
+    <section class="card">
+      <h2>Date range</h2>
+      <div class="filter-row">
+        <div class="form-group">
+          <label for="filterStart">Start date</label>
+          <input type="date" id="filterStart">
+        </div>
+        <div class="form-group">
+          <label for="filterEnd">End date</label>
+          <input type="date" id="filterEnd">
+        </div>
+        <button id="applyFilter" class="btn-accent">Apply</button>
+        <button id="clearFilter" class="btn-secondary">Clear</button>
+      </div>
+    </section>
+
+    <!-- Expenses Table -->
+    <section class="card">
+      <h2>Expenses</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>DESCRIPTION</th>
+              <th>CATEGORY</th>
+              <th>AMOUNT</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button id="prevPage" class="btn-secondary">Previous</button>
+        <button id="nextPage" class="btn-secondary">Next</button>
+      </div>
+    </section>
+
+    <!-- Reports Section -->
+    <div class="reports-grid">
+      <section class="card report-card">
+        <h2>Category report</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>CATEGORY</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="categoryReportBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card report-card">
+        <h2>Daily report</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="dailyReportBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card report-card">
+        <h2>Monthly report</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>MONTH</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyReportBody"></tbody>
+        </table>
+      </section>
     </div>
 
-    <div class="card">
-      <h2>Expenses</h2>
-      <ul id="expenseList" class="expense-list"></ul>
+    <div class="grand-total">
+      Total in selected range: <span id="grandTotal">₱0.00</span>
     </div>
   </div>
 
