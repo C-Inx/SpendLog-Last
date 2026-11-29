@@ -1,11 +1,12 @@
-// server.js - Express JSON API (backend on Render)
-// Frontend is served separately from Vercel; this server only exposes the API.
+// server.js - Express backend API for Render (CORS enabled for Vercel)
 const express = require("express");
 const db = require("./db");
+
 const app = express();
 app.use(express.json());
 
-// CORS so a frontend hosted elsewhere (e.g. Vercel) can call this API.
+// CORS so your Vercel frontend can call this Render backend API.
+// Set CORS_ORIGIN on Render to your Vercel URL (e.g. https://spendoglast.vercel.app)
 app.use("/api", (req, res, next) => {
   res.set("Access-Control-Allow-Origin", process.env.CORS_ORIGIN || "*");
   res.set("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
