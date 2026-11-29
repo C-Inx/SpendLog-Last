@@ -86,9 +86,17 @@
           </table>
         </div>
         <div class="pager" id="pager">
-          <button type="button" class="ghost" id="pg-prev">Previous</button>
-          <span id="pg-info"></span>
-          <button type="button" class="ghost" id="pg-next">Next</button>
+          <button type="button" class="ghost" id="pg-prev">&lt;</button>
+          <div class="pager-mid">
+            <span id="pg-current" class="pager-box">1</span>
+            <span class="pager-text">of</span>
+            <span id="pg-total" class="pager-box-total">1</span>
+          </div>
+          <button type="button" class="ghost" id="pg-next">&gt;</button>
+        </div>
+        <div class="expenses-total-row">
+          <span>Total in selected range:</span>
+          <strong id="exp-tab-grand">₱0.00</strong>
         </div>
       </section>
 
@@ -131,7 +139,7 @@
         </section>
       </div>
 
-      <p class="grand">
+      <p class="grand" style="display: none;">
         Total in selected range: <strong id="grand">₱0.00</strong>
       </p>
     </main>

@@ -154,17 +154,64 @@ button.del:hover {
 .pager {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  font-size: 13px;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 14px;
   color: var(--muted);
 }
 .pager[hidden] {
   display: none;
 }
 .pager button {
-  padding: 7px 14px;
+  padding: 6px 14px;
+  font-size: 16px;
+}
+.pager-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pager-box, .pager-box-total {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+}
+.pager-box {
+  background: var(--text);
+  color: var(--card);
+  border-color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  .pager-box {
+    background: #e8ecf2;
+    color: #11151c;
+  }
+}
+.pager-text {
+  color: var(--muted);
+}
+.expenses-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+.expenses-total-row strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 .msg {
   min-height: 1.2em;

@@ -76,7 +76,7 @@ function fillReport(tbodyId, rows, labelFn) {
     : '<tr><td colspan="2" class="empty">No data</td></tr>';
 }
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 let expenses = [];
 let page = 1;
 
@@ -88,7 +88,8 @@ function renderExpenses() {
 
   $("exp-count").textContent = `(${list.length})`;
   $("pager").hidden = list.length <= PAGE_SIZE;
-  $("pg-info").textContent = `Page ${page} of ${pages}`;
+  $("pg-current").textContent = page;
+  $("pg-total").textContent = pages;
   $("pg-prev").disabled = page <= 1;
   $("pg-next").disabled = page >= pages;
 
@@ -130,7 +131,9 @@ async function refresh() {
   fillReport("rep-category", rep.category, (x) => x);
   fillReport("rep-daily", rep.daily, fmtDate);
   fillReport("rep-monthly", rep.monthly, fmtMonth);
-  $("grand").textContent = peso.format(rep.grandTotal);
+  const grandText = peso.format(rep.grandTotal);
+  $("grand").textContent = grandText;
+  $("exp-tab-grand").textContent = grandText;
   renderNote();
 }
 
