@@ -5,6 +5,14 @@ const db = require("./db-mongo");
 const app = express();
 app.use(express.json());
 
+// Global error handler to return JSON instead of HTML for 500 errors
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: "Internal server error", detail: err.message });
+  }
+});
+
 // CORS so your Vercel frontend can call this Render backend API.
 app.use("/api", (req, res, next) => {
   let origin = process.env.CORS_ORIGIN || "*";
