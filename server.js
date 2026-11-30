@@ -1,6 +1,6 @@
 // server.js - Express backend API for Render (CORS enabled for Vercel)
 const express = require("express");
-const db = require("./db");
+const db = require("./db-mongo");
 
 const app = express();
 app.use(express.json());
@@ -43,17 +43,17 @@ function readRange(query) {
 }
 
 // ---------- routes ----------
-app.get("/api/expenses", (req, res) => {
+app.get("/api/expenses", async (req, res) => {
   const r = readRange(req.query);
   if (r.error) return res.status(400).json({ error: r.error });
-  res.json(db.listExpenses(r.start, r.end));
+  res.json(await db.listExpenses(r.start, r.end));
 });
 
-app.post("/api/expenses", (req, res) => {
-  const date = clean(req.body.date);
-  const description = clean(req.body.description);
-  const category = clean(req.body.category);
-  const amount = Number(req.body.amount);
+app.post("/api/expenses", async (req, res) => {
+  const date = clean(req.body?.date);
+  const description = clean(req.body?.description);
+  const category = clean(req.body?.category);
+  const amount = Number(req.body?.amount);
 
   if (!isValidDate(date))
     return res.status(400).json({ error: "Enter a valid date." });
@@ -71,22 +71,22 @@ app.post("/api/expenses", (req, res) => {
       .json({ error: "Amount must be a number greater than 0." });
 
   const amountCents = Math.round(amount * 100);
-  const id = db.addExpense({ date, description, category, amountCents });
+  const id = await db.addExpense({ date, description, category, amountCents });
   res.status(201).json({ id });
 });
 
-app.delete("/api/expenses/:id", (req, res) => {
-  const ok = db.deleteExpense(Number(req.params.id));
+app.delete("/api/expenses/:id", async (req, res) => {
+  const ok = await db.deleteExpense(req.params.id);
   res.status(ok ? 200 : 404).json({ ok });
 });
 
-app.get("/api/reports", (req, res) => {
+app.get("/api/reports", async (req, res) => {
   const r = readRange(req.query);
   if (r.error) return res.status(400).json({ error: r.error });
-  res.json(db.reports(r.start, r.end));
+  res.json(await db.reports(r.start, r.end));
 });
 
-app.get("/api/categories", (req, res) => res.json(db.categories()));
+app.get("/api/categories", async (req, res) => res.json(await db.categories()));
 
 module.exports = app;
 

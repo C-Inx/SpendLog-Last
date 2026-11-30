@@ -1,3 +1,3 @@
-// config.js - where the API lives.
-// Points to Render backend URL for cross-origin frontend on Vercel.
-window.SPENDLOG_API = 'https://spendlog-last.onrender.com';
+// config.js - Frontend API configuration.
+// Points to your Render backend API URL.
+window.SPENDLOG_API = window.SPENDLOG_API || 'https://spendlog-last.onrender.com';

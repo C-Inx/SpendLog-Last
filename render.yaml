@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: spendlog
+    name: spendlog-api
     env: node
-    plan: free
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: npm start
     envVars:
-      - key: NODE_VERSION
-        value: 18.x
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

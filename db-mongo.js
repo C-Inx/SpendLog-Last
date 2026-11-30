@@ -1,0 +1,121 @@
+const { MongoClient, ObjectId } = require("mongodb");
+
+const URI = process.env.MONGODB_URI || "mongodb+srv://francisgabrielgarciacatcollege_db_user:12345@cluster0.1xcxyag.mongodb.net/spendlog";
+let client = null;
+let db = null;
+
+async function connect() {
+  if (!client) {
+    client = new MongoClient(URI, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    await client.connect();
+    db = client.db("spendlog");
+  }
+  return db;
+}
+
+let indexCreated = false;
+async function ensureIndex() {
+  if (indexCreated) return;
+  const d = await connect();
+  await d.collection("expenses").createIndex({ date: 1 });
+  indexCreated = true;
+}
+
+async function listExpenses(start, end) {
+  await ensureIndex();
+  const d = await connect();
+  const filter = {};
+  if (start) filter.date = { ...filter.date, $gte: start };
+  if (end) {
+    if (!filter.date) filter.date = {};
+    filter.date.$lte = end;
+  }
+  const rows = await d.collection("expenses").find(filter).sort({ date: -1, _id: -1 }).toArray();
+  return rows.map((r) => ({
+    id: r._id.toString(),
+    date: r.date,
+    description: r.description,
+    category: r.category,
+    amount: r.amount_cents / 100,
+  }));
+}
+
+async function addExpense({ date, description, category, amountCents }) {
+  await ensureIndex();
+  const d = await connect();
+  const result = await d.collection("expenses").insertOne({
+    date,
+    description,
+    category,
+    amount_cents: amountCents,
+  });
+  return result.insertedId.toString();
+}
+
+async function deleteExpense(id) {
+  await ensureIndex();
+  const d = await connect();
+  try {
+    const result = await d.collection("expenses").deleteOne({ _id: new ObjectId(id) });
+    return result.deletedCount > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function reports(start, end) {
+  await ensureIndex();
+  const d = await connect();
+  const filter = {};
+  if (start) filter.date = { ...filter.date, $gte: start };
+  if (end) {
+    if (!filter.date) filter.date = {};
+    filter.date.$lte = end;
+  }
+
+  const categoryRows = await d.collection("expenses").aggregate([
+    { $match: filter },
+    { $group: { _id: { $toLower: "$category" }, totalCents: { $sum: "$amount_cents" }, label: { $first: "$category" } } },
+    { $sort: { totalCents: -1 } }
+  ]).toArray();
+
+  const dailyRows = await d.collection("expenses").aggregate([
+    { $match: filter },
+    { $group: { _id: "$date", totalCents: { $sum: "$amount_cents" } } },
+    { $sort: { _id: 1 } }
+  ]).toArray();
+
+  const monthlyRows = await d.collection("expenses").aggregate([
+    { $match: filter },
+    { $group: { _id: { $substr: ["$date", 0, 7] }, totalCents: { $sum: "$amount_cents" } } },
+    { $sort: { _id: 1 } }
+  ]).toArray();
+
+  const grand = await d.collection("expenses").aggregate([
+    { $match: filter },
+    { $group: { _id: null, totalCents: { $sum: "$amount_cents" } } }
+  ]).toArray();
+
+  return {
+    category: categoryRows.map(r => ({ label: r.label, total: r.totalCents / 100 })),
+    daily: dailyRows.map(r => ({ label: r._id, total: r.totalCents / 100 })),
+    monthly: monthlyRows.map(r => ({ label: r._id, total: r.totalCents / 100 })),
+    grandTotal: grand.length ? grand[0].totalCents / 100 : 0
+  };
+}
+
+async function categories() {
+  await ensureIndex();
+  const d = await connect();
+  const rows = await d.collection("expenses").aggregate([
+    { $group: { _id: { $toLower: "$category" } } },
+    { $sort: { _id: 1 } }
+  ]).toArray();
+  return rows.map(r => r._id);
+}
+
+module.exports = { listExpenses, addExpense, deleteExpense, reports, categories };
