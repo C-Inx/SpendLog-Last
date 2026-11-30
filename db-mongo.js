@@ -4,17 +4,45 @@ const URI = process.env.MONGODB_URI || "mongodb+srv://francisgabrielgarciacatcol
 let client = null;
 let db = null;
 
+let connecting = null;
+
 async function connect() {
-  if (!client) {
-    client = new MongoClient(URI, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 45000,
-    });
-    await client.connect();
-    db = client.db("spendlog");
-  }
-  return db;
+  // Already connected and db is ready.
+  if (db) return db;
+
+  // If a connect attempt is already in flight, reuse it.
+  if (connecting) return connecting;
+
+  connecting = (async () => {
+    try {
+      if (!client) {
+        client = new MongoClient(URI, {
+          maxPoolSize: 10,
+          serverSelectionTimeoutMS: 10000,
+          socketTimeoutMS: 45000,
+          connectTimeoutMS: 10000,
+          tls: true,
+        });
+      }
+      await client.connect();
+      db = client.db("spendlog");
+      return db;
+    } catch (e) {
+      // Reset so the next request retries a clean connection.
+      try {
+        if (client) await client.close();
+      } catch (_) {
+        /* ignore close errors */
+      }
+      client = null;
+      db = null;
+      throw e;
+    } finally {
+      connecting = null;
+    }
+  })();
+
+  return connecting;
 }
 
 // Helper to wrap operations with better error messages
