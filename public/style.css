@@ -349,24 +349,22 @@ button:disabled {
   cursor: not-allowed;
 }
 button.del {
-  background: transparent;
-  color: var(--danger);
+  background: var(--danger);
+  color: #fff;
   border: 1px solid var(--danger);
   padding: 6px 14px;
   font-weight: 500;
 }
 html.dark button.del {
-  border-color: var(--danger);
-  color: #fff;
+  color: #06201d;
 }
 button.del:hover {
-  background: var(--danger-bg);
+  background: var(--danger-hover);
   border-color: var(--danger);
-  color: var(--danger);
+  color: #fff;
 }
 html.dark button.del:hover {
   background: var(--danger-hover);
-  color: #fff;
 }
 
 button.danger,
