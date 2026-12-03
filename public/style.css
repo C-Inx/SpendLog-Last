@@ -331,7 +331,7 @@ button.ghost:hover {
   background: var(--bg);
 }
 html:not(.dark) button.ghost:hover {
-  color: var(--text);
+  color: #000;
 }
 html.dark button.ghost:hover {
   color: #fff;
@@ -379,7 +379,7 @@ button.del:hover {
   border-color: var(--danger);
 }
 html:not(.dark) button.del:hover {
-  color: #fff;
+  color: #000;
 }
 html.dark button.del:hover {
   color: #fff;
@@ -402,7 +402,7 @@ button.del-btn:hover {
 }
 html:not(.dark) button.danger:hover,
 html:not(.dark) button.del-btn:hover {
-  color: #fff;
+  color: #000;
 }
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
