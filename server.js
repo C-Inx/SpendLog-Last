@@ -1,9 +1,13 @@
 // server.js - Express backend API for Render (CORS enabled for Vercel)
 const express = require("express");
+const path = require("path");
 const db = require("./db-mongo");
 
 const app = express();
 app.use(express.json());
+
+// Serve static files from public directory
+app.use(express.static(path.join(__dirname, "public")));
 
 // Global error handler to return JSON instead of HTML for 500 errors
 app.use((err, req, res, next) => {

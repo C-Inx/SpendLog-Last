@@ -27,49 +27,56 @@
     <header class="top">
       <h1>SpendLog</h1>
       <p>Personal expense tracker</p>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+        <span class="theme-icon-light" aria-hidden="true">☀️</span>
+        <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+      </button>
     </header>
 
     <main>
       <section class="card">
         <h2>Add expense</h2>
         <form id="expense-form" novalidate>
-          <label>Date <input type="date" id="f-date" required /></label>
-          <label class="grow"
+          <div class="form-row">
+            <label>Date <input type="date" id="f-date" required /></label>
+            <label>Category
+              <select id="f-cat" required>
+                <option value="" disabled selected>Select category</option>
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Bills</option>
+                <option>Shopping</option>
+                <option>Health</option>
+                <option>Education</option>
+                <option>Entertainment</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>Amount (₱)
+              <input
+                type="number"
+                id="f-amt"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                required
+              /></label>
+          </div>
+          <label class="desc-label"
             >Description
             <textarea
               id="f-desc"
               maxlength="200"
-              rows="2"
+              rows="4"
               placeholder="e.g. Jollibee lunch"
               required
             ></textarea>
           </label>
-          <label
-            >Category
-            <select id="f-cat" required>
-              <option value="" disabled selected>Select category</option>
-              <option>Food</option>
-              <option>Transport</option>
-              <option>Bills</option>
-              <option>Shopping</option>
-              <option>Health</option>
-              <option>Education</option>
-              <option>Entertainment</option>
-              <option>Other</option>
-            </select>
-          </label>
-          <label
-            >Amount (₱)
-            <input
-              type="number"
-              id="f-amt"
-              min="1"
-              step="1"
-              inputmode="numeric"
-              placeholder="0"
-              required
-          /></label>
-          <button type="submit">Add</button>
+          <div class="form-actions">
+            <button type="submit" class="primary">Add</button>
+            <button type="button" id="form-cancel" class="ghost">Cancel</button>
+          </div>
         </form>
         <p id="form-msg" class="msg" role="alert"></p>
       </section>

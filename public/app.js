@@ -41,8 +41,33 @@ function fmtMonth(ym) {
   return `${MONTHS[m - 1]} ${y}`;
 }
 
-// ---------- UI Utilities: Toasts & Modals ----------
+// ---------- Theme Management ----------
+function initTheme() {
+  const saved = localStorage.getItem("theme");
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = saved ? saved === "dark" : prefersDark;
+  document.documentElement.classList.toggle("dark", isDark);
+}
 
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+  // Refresh charts to update colors
+  if (expenses.length) refresh();
+}
+
+// Initialize theme immediately to prevent flash
+initTheme();
+
+// Listen for system theme changes (only if user hasn't set a preference)
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  if (!localStorage.getItem("theme")) {
+    document.documentElement.classList.toggle("dark", e.matches);
+    if (expenses.length) refresh();
+  }
+});
+
+// ---------- UI Utilities: Toasts & Modals ----------
 function toast(detail, title = "Action completed successfully", type = "success") {
   const container = $("toast-container");
   const div = document.createElement("div");
@@ -97,7 +122,6 @@ let catChart = null;
 let trendChart = null;
 
 function getChartColors() {
-  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   return {
     accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0f766e",
     text: getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#1d2330",
@@ -259,6 +283,21 @@ const PAGE_SIZE = 5;
 let expenses = [];
 let page = 1;
 
+// Load saved page from localStorage
+function loadSavedPage() {
+  const saved = localStorage.getItem("expense-page");
+  if (saved) {
+    const parsed = parseInt(saved, 10);
+    if (!isNaN(parsed) && parsed > 0) {
+      page = parsed;
+    }
+  }
+}
+
+function savePage() {
+  localStorage.setItem("expense-page", String(page));
+}
+
 function renderExpenses() {
   const list = expenses;
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -331,15 +370,25 @@ $("expense-form").addEventListener("submit", async (e) => {
     });
     $("f-desc").value = "";
     $("f-amt").value = "";
+    $("f-cat").value = "";
     $("f-desc").focus();
 
     toast("Expense added successfully.");
 
     page = 1;
+    savePage();
     await refresh();
   } catch (err) {
     toast(err.message, "Error", "error");
   }
+});
+
+// Cancel button - resets form
+$("form-cancel").addEventListener("click", () => {
+  $("f-desc").value = "";
+  $("f-amt").value = "";
+  $("f-cat").value = "";
+  $("f-desc").focus();
 });
 
 $("filter-form").addEventListener("submit", async (e) => {
@@ -352,6 +401,7 @@ $("filter-form").addEventListener("submit", async (e) => {
   }
   range = { start, end };
   page = 1;
+  savePage();
   try {
     await refresh();
     toast("Filters applied successfully.");
@@ -366,6 +416,7 @@ $("r-clear").addEventListener("click", async () => {
   range = { start: "", end: "" };
   syncDateLimits();
   page = 1;
+  savePage();
   await refresh();
   toast("Filters cleared.");
 });
@@ -411,23 +462,26 @@ $("r-end").addEventListener("change", syncDateLimits);
 $("pg-prev").addEventListener("click", () => {
   if (page > 1) {
     page--;
+    savePage();
     renderExpenses();
   }
 });
 $("pg-next").addEventListener("click", () => {
   page++;
+  savePage();
   renderExpenses();
 });
+
+// Theme toggle
+$("theme-toggle").addEventListener("click", toggleTheme);
 
 // Default the date field to today (local time).
 const t = new Date();
 $("f-date").value =
   `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 
-// Re-render charts on theme change
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (expenses.length) refresh();
-});
+// Load saved page on startup
+loadSavedPage();
 
 refresh().catch((err) => {
   toast(err.message, "Initialization Error", "error");
