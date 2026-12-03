@@ -350,6 +350,9 @@ button.del {
   padding: 6px 14px;
   font-weight: 500;
 }
+html.dark button.del {
+  border-color: var(--danger);
+}
 button.del:hover {
   background: var(--danger-bg);
   border-color: var(--danger);
