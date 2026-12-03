@@ -308,7 +308,7 @@ button {
   border-radius: 8px;
   padding: 9px 18px;
   background: var(--accent);
-  color: #000;
+  color: #fff;
 }
 html.dark button {
   color: #06201d;
@@ -317,7 +317,7 @@ button:hover {
   background: var(--accent-dark);
 }
 html:not(.dark) button:hover {
-  color: #000;
+  color: #fff;
 }
 html.dark button:hover {
   color: #fff;
@@ -331,14 +331,14 @@ button.ghost:hover {
   background: var(--bg);
 }
 html:not(.dark) button.ghost:hover {
-  color: #000;
+  color: var(--text);
 }
 html.dark button.ghost:hover {
   color: #fff;
 }
 button.primary {
   background: var(--accent);
-  color: #000;
+  color: #fff;
 }
 html.dark button.primary {
   color: #06201d;
@@ -347,7 +347,7 @@ button.primary:hover {
   background: var(--accent-dark);
 }
 html:not(.dark) button.primary:hover {
-  color: #000;
+  color: #fff;
 }
 html.dark button.primary:hover {
   color: #fff;
@@ -366,7 +366,7 @@ button:disabled {
 }
 button.del {
   background: var(--danger);
-  color: #000;
+  color: #fff;
   border: 1px solid var(--danger);
   padding: 6px 14px;
   font-weight: 500;
@@ -379,7 +379,7 @@ button.del:hover {
   border-color: var(--danger);
 }
 html:not(.dark) button.del:hover {
-  color: #000;
+  color: #fff;
 }
 html.dark button.del:hover {
   color: #fff;
@@ -388,7 +388,7 @@ html.dark button.del:hover {
 button.danger,
 button.del-btn {
   background: var(--danger);
-  color: #000;
+  color: #fff;
   border: 1px solid var(--danger);
 }
 html.dark button.danger,
@@ -402,7 +402,7 @@ button.del-btn:hover {
 }
 html:not(.dark) button.danger:hover,
 html:not(.dark) button.del-btn:hover {
-  color: #000;
+  color: #fff;
 }
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
