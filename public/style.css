@@ -357,6 +357,10 @@ button.del-btn {
   color: #fff;
   border: 1px solid var(--danger);
 }
+html.dark button.danger,
+html.dark button.del-btn {
+  color: #06201d;
+}
 button.danger:hover,
 button.del-btn:hover {
   background: var(--danger-hover);
@@ -365,6 +369,20 @@ button.del-btn:hover {
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
   background: var(--danger-hover);
+}
+
+/* Table delete buttons - match danger button text color behavior */
+button.del {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  font-weight: 500;
+}
+button.del:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 /* Form Row - for aligned Date/Category/Amount */
