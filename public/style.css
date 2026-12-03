@@ -381,6 +381,7 @@ button.danger:hover,
 button.del-btn:hover {
   background: var(--danger-hover);
   border-color: var(--danger);
+  color: #000;
 }
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
