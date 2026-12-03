@@ -174,7 +174,7 @@ html.dark .theme-icon-light {
   line-height: 1;
 }
 .toast-close:hover {
-  color: #fff;
+  color: #000;
   background: transparent;
 }
 @keyframes slideIn {
@@ -231,7 +231,7 @@ html.dark .theme-icon-light {
 }
 button.del-btn {
   background: #b42318;
-  color: #fff;
+  color: #000;
 }
 button.del-btn:hover {
   background: #911b12;
@@ -310,7 +310,7 @@ button {
   border-radius: 8px;
   padding: 9px 18px;
   background: var(--accent);
-  color: #fff;
+  color: #000;
 }
 html.dark button {
   color: #06201d;
@@ -328,7 +328,7 @@ button.ghost:hover {
 }
 button.primary {
   background: var(--accent);
-  color: #fff;
+  color: #000;
 }
 html.dark button.primary {
   color: #06201d;
@@ -350,7 +350,7 @@ button:disabled {
 }
 button.del {
   background: var(--danger);
-  color: #fff;
+  color: #000;
   border: 1px solid var(--danger);
   padding: 6px 14px;
   font-weight: 500;
@@ -365,12 +365,13 @@ button.del:hover {
 }
 html.dark button.del:hover {
   background: var(--danger-hover);
+  color: #fff;
 }
 
 button.danger,
 button.del-btn {
   background: var(--danger);
-  color: #fff;
+  color: #000;
   border: 1px solid var(--danger);
 }
 html.dark button.danger,
@@ -386,6 +387,7 @@ button.del-btn:hover {
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
   background: var(--danger-hover);
+  color: #fff;
 }
 
 /* Form Row - for aligned Date/Category/Amount */
