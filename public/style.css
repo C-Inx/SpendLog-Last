@@ -356,9 +356,6 @@ button.del {
   font-weight: 500;
 }
 html.dark button.del {
-  color: #fff;
-}
-html.dark button.del {
   border-color: var(--danger);
   color: #fff;
 }
