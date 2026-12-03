@@ -324,8 +324,11 @@ html.dark button:hover {
 }
 button.ghost {
   background: transparent;
-  color: var(--text);
+  color: #000;
   border: 1px solid var(--line);
+}
+html.dark button.ghost {
+  color: #fff;
 }
 button.ghost:hover {
   background: var(--bg);
