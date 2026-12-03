@@ -286,6 +286,11 @@ textarea {
   padding: 8px 10px;
   min-width: 0;
 }
+html.dark input,
+html.dark select,
+html.dark textarea {
+  border-color: #4a5568;
+}
 input:focus,
 select:focus,
 textarea:focus {
@@ -341,7 +346,7 @@ button:disabled {
 button.del {
   background: transparent;
   color: var(--danger);
-  border: 1px solid var(--line);
+  border: 1px solid var(--danger);
   padding: 6px 14px;
   font-weight: 500;
 }
@@ -369,20 +374,6 @@ button.del-btn:hover {
 html.dark button.danger:hover,
 html.dark button.del-btn:hover {
   background: var(--danger-hover);
-}
-
-/* Table delete buttons - match danger button text color behavior */
-button.del {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid var(--line);
-  padding: 6px 14px;
-  font-weight: 500;
-}
-button.del:hover {
-  background: var(--danger-bg);
-  border-color: var(--danger);
-  color: var(--danger);
 }
 
 /* Form Row - for aligned Date/Category/Amount */
