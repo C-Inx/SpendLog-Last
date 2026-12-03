@@ -290,6 +290,11 @@ html.dark input,
 html.dark select,
 html.dark textarea {
   border-color: #4a5568;
+  color: var(--text);
+}
+/* Ensure date inputs are visible */
+html.dark input[type="date"] {
+  color-scheme: dark;
 }
 input:focus,
 select:focus,
@@ -352,11 +357,16 @@ button.del {
 }
 html.dark button.del {
   border-color: var(--danger);
+  color: var(--danger);
 }
 button.del:hover {
   background: var(--danger-bg);
   border-color: var(--danger);
   color: var(--danger);
+}
+html.dark button.del:hover {
+  background: var(--danger-hover);
+  color: #fff;
 }
 
 button.danger,
