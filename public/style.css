@@ -7,6 +7,9 @@
   --accent: #0f766e;
   --accent-dark: #0b5c56;
   --danger: #b42318;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-hover: #fee2e2;
   --toast-bg: #181d27;
   --toast-text: #ffffff;
   --toast-subtext: #94a3b8;
@@ -24,6 +27,9 @@ html.dark {
   --accent: #2dd4bf;
   --accent-dark: #5eead4;
   --danger: #f97066;
+  --danger-bg: #450a0a;
+  --danger-border: #7f1d1d;
+  --danger-hover: #7f1d1d;
   --toast-bg: #141a23;
   --toast-text: #ffffff;
   --toast-subtext: #94a3b8;
@@ -340,8 +346,25 @@ button.del {
   font-weight: 500;
 }
 button.del:hover {
-  background: var(--bg);
+  background: var(--danger-bg);
   border-color: var(--danger);
+  color: var(--danger);
+}
+
+button.danger,
+button.del-btn {
+  background: var(--danger);
+  color: #fff;
+  border: 1px solid var(--danger);
+}
+button.danger:hover,
+button.del-btn:hover {
+  background: var(--danger-hover);
+  border-color: var(--danger);
+}
+html.dark button.danger:hover,
+html.dark button.del-btn:hover {
+  background: var(--danger-hover);
 }
 
 /* Form Row - for aligned Date/Category/Amount */
