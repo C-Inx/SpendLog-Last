@@ -67,6 +67,14 @@ body {
   font-size: 28px;
   letter-spacing: -0.5px;
 }
+
+.logo {
+  display: inline-block;
+  max-width: 200px;
+  height: auto;
+  width: auto;
+  vertical-align: middle;
+}
 .top p {
   margin: 2px 0 0;
   color: var(--muted);
