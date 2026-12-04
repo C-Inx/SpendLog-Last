@@ -70,10 +70,12 @@ body {
 
 .logo {
   display: inline-block;
-  max-width: 200px;
+  max-width: 80px;
+  max-height: 80px;
   height: auto;
   width: auto;
   vertical-align: middle;
+  border-radius: 12px;
 }
 .top p {
   margin: 2px 0 0;
